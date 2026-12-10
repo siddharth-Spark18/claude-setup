@@ -64,8 +64,6 @@ These are known-missing specialists, flagged deliberately rather than built spec
 - **Dependency-update / vulnerability-triage specialist.** Routine lockfile bumps or `npm audit`-style findings don't map to any current agent.
 - **Incident-response / production-debugging specialist.** qa-bug-hunter explicitly refuses staging/production, and code-reviewer only looks at uncommitted diffs — "prod is broken, help me debug" has no home yet.
 
-<!-- agentwatch:correlation-start -->
-
 ## Agent & Skill Evolution Loop
 
 Specialized agents/skills can't learn from weight updates — the only real lever is editing their `.md` definition. Treat improvement as a deliberate feedback → retro → eval loop, not something automatic:
