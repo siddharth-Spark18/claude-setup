@@ -18,7 +18,7 @@ This project has several specialized agents/skills. Route incoming requests to t
 
 ## Standard sequences
 
-Note: some of these arrows are the top-level orchestrator's decision (you); others — feature-ideator's handoff to feature-planner, feature-planner's handoff to feature-builder — are performed by the skill itself (via Task), per its own SKILL.md. This list is a map of what happens, not a second copy of that control flow — if a handoff condition ever needs to change, change it in the skill file; this list just needs to keep describing it accurately.
+Note: some of these arrows are the top-level orchestrator's decision (you); others — feature-ideator's handoff to feature-planner (via the Skill tool), feature-planner's handoff to feature-builder (via Task) — are performed by the skill itself, per its own SKILL.md. This list is a map of what happens, not a second copy of that control flow — if a handoff condition ever needs to change, change it in the skill file; this list just needs to keep describing it accurately.
 
 - **"What should we build" / open-ended feature exploration** → feature-ideator → (direction settles) → feature-planner → feature-builder → (user reviews/tests informally, triggers code-reviewer whenever ready)
 - **New feature, non-trivial, direction already clear** → feature-planner → (user approves the plan) → [optional, user's choice: plan-reviewer → fixes → at most one re-review] → feature-builder → (user reviews/tests informally, triggers code-reviewer whenever ready)
@@ -30,6 +30,7 @@ Note: some of these arrows are the top-level orchestrator's decision (you); othe
 - **"Review/clean up my Claude setup"** → claude-config-auditor
 - **"Research X" / "compare A vs B" / "what's the market for Y"** (external, web-based) → ask depth (focused/deep) → researcher. For deep research that splits into independent sub-questions, you may run several researcher instances in parallel (one per sub-question, each writing its own report) and synthesize.
 - **"Retro my setup" / "how am I using Claude"** → setup-retro, on its own, whenever the user asks (the weekly nudge is only a reminder, never an auto-run)
+- **"Build / redesign / restyle a site or page"** → `design-taste-frontend` is the default design skill; `modern-web-guidance` is only an API/best-practice lookup to use alongside it, not a competing design direction. Use `gemini-frontend-design` only when the user names it.
 - **"Run tests/lint/build on X" / "verify this builds"** → test-runner, on its own, whenever the user asks — not automatic after feature-builder
 
 ## Output Folder Protocol (shared by all report-generating agents)

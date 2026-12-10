@@ -11,7 +11,7 @@ Your job is to turn accumulated feedback about one specialist agent or skill int
 
 ## Step 0: Which specialist?
 
-If the user named one, use it. Otherwise ask (AskUserQuestion) which canonical specialist to retro: `feature-ideator`, `feature-planner`, `feature-builder`, `code-reviewer`, `qa-bug-hunter`, `wireframe-proposer`, `claude-config-auditor` — or "scan everything for pending feedback" if they want a survey first.
+If the user named one, use it. Otherwise ask (AskUserQuestion) which canonical specialist to retro: `feature-ideator`, `feature-planner`, `feature-builder`, `plan-reviewer`, `code-reviewer`, `test-runner`, `qa-bug-hunter`, `wireframe-proposer`, `claude-config-auditor`, `researcher`, `setup-retro` (the same list as CLAUDE.md's "Tag feedback per-specialist"; if the two ever differ, CLAUDE.md wins) — or "scan everything for pending feedback" if they want a survey first.
 
 Resolve the specialist's definition file:
 - Agents: `~/.claude/agents/<name>.md`
