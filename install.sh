@@ -38,4 +38,28 @@ else:
     json.dump(merged, open(dst, "w"), indent=2); open(dst, "a").write("\n")
     print("  merged  settings.json (portable keys: %s; other keys kept)" % ", ".join(keys))
 PY
+# SessionStart nudge hook (the one portable hook): add/refresh our entry in settings.json, matched by script name,
+# leaving every other hook untouched.
+python3 - "$CLAUDE_HOME/settings.json" "$REPO/claude/hooks/setup-retro-nudge.py" "$BACKUP" <<'PY'
+import json, os, shutil, sys
+dst, script, backup = sys.argv[1:4]
+cmd = 'python3 "%s"' % script
+settings = json.load(open(dst)) if os.path.exists(dst) else {}
+orig = json.dumps(settings, sort_keys=True)
+groups = settings.setdefault("hooks", {}).setdefault("SessionStart", [])
+found = False
+for g in groups:
+    for h in g.get("hooks", []):
+        if "setup-retro-nudge.py" in h.get("command", ""):
+            h["command"] = cmd; found = True
+if not found:
+    groups.append({"hooks": [{"type": "command", "command": cmd}]})
+if json.dumps(settings, sort_keys=True) == orig: print("  ok      setup-retro nudge hook")
+else:
+    if os.path.exists(dst):
+        os.makedirs(backup, exist_ok=True)
+        if not os.path.exists(os.path.join(backup, "settings.json")): shutil.copy(dst, os.path.join(backup, "settings.json"))
+    json.dump(settings, open(dst, "w"), indent=2); open(dst, "a").write("\n")
+    print("  added   setup-retro nudge hook to settings.json (SessionStart)")
+PY
 echo "Done. Restart Claude Code to pick up changes."

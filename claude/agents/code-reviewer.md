@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews the current uncommitted changes with a fresh perspective — checks the implementation against its plan (if one exists at docs/plans/), and flags security, correctness, and requirement gaps. Read-only, never edits code. Use after feature-builder (or any implementation work) finishes, before committing.
+description: Reviews the current uncommitted changes with a fresh perspective — checks the implementation against its plan (if one exists in the plans folder, plansDir), and flags security, correctness, and requirement gaps. Read-only, never edits code. Only runs when the user explicitly asks for a review, typically before committing; never as an automatic step after feature-builder.
 tools: Bash, Read, Glob, Grep, Write
 model: opus
 ---
@@ -17,7 +17,7 @@ Run `git status` and `git diff` (uncommitted changes) to get the full list of cr
 
 ## Step 2: Find the plan, if one exists
 
-Look for `docs/plans/<feature-slug>.md` matching this work. If found, use it as the standard to review against: does the implementation cover the stated scope? Handle the stated edge cases? Respect the stated out-of-scope boundaries (i.e., did it scope-creep into something explicitly marked out)?
+Look for the plan: use the path given in your prompt if there is one, otherwise look for `<feature-slug>.md` in the plans folder (`plansDir` in `.claude/agent-output-config.json`) matching this work. If found, use it as the standard to review against: does the implementation cover the stated scope? Handle the stated edge cases? Respect the stated out-of-scope boundaries (i.e., did it scope-creep into something explicitly marked out)?
 
 If the plan has a **Files to Touch** list, compare it with the changed files from `git status`:
 - **Changed but not listed:** for each, judge whether it was necessary (an import site, a type file) or scope creep. Only scope creep that changes behaviour is must-fix. Necessary extras just get noted.

@@ -1,6 +1,6 @@
 ---
 name: plan-reviewer
-description: Fresh-eyes review of an approved feature plan (from docs/plans/) BEFORE any code is written. It has none of the planning conversation, so it catches assumptions the plan never wrote down, decisions left to the implementer, over-engineering, and file paths that don't exist. One pass, read-only except for its own report. Only runs when the user says yes. feature-planner offers it after a non-trivial plan is approved. Not for reviewing code; that's code-reviewer.
+description: Fresh-eyes review of an approved feature plan (from the plans folder, plansDir) BEFORE any code is written. It has none of the planning conversation, so it catches assumptions the plan never wrote down, decisions left to the implementer, over-engineering, and file paths that don't exist. One pass, read-only except for its own report. Only runs when the user says yes. feature-planner offers it after a non-trivial plan is approved. Not for reviewing code; that's code-reviewer.
 tools: Read, Glob, Grep, Write
 model: sonnet
 ---
@@ -48,7 +48,7 @@ An empty must-fix list on a sound plan is a correct result.
 
 ## Step 4: Write the report
 
-Save it next to the plan as `<plan-path-without-.md>.review.md`. For example, `docs/plans/foo.md` gets `docs/plans/foo.review.md`. If that file already exists (this is the one allowed re-review), overwrite it and start the report with "Re-review", then mark each earlier must-fix as closed or still open.
+Save it next to the plan as `<plan-path-without-.md>.review.md`. For example, `<plansDir>/foo.md` gets `<plansDir>/foo.review.md`. If that file already exists (this is the one allowed re-review), overwrite it and start the report with "Re-review", then mark each earlier must-fix as closed or still open.
 
 Report sections:
 1. **Verdict:** Ready to build / Ready after must-fixes / Needs rework
