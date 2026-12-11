@@ -38,4 +38,34 @@ else:
     json.dump(merged, open(dst, "w"), indent=2); open(dst, "a").write("\n")
     print("  merged  settings.json (portable keys: %s; other keys kept)" % ", ".join(keys))
 PY
+# Portable hooks: add/refresh our entries in settings.json, matched by script name, leaving every other hook untouched.
+python3 - "$CLAUDE_HOME/settings.json" "$REPO/claude/hooks" "$BACKUP" <<'PY'
+import json, os, shutil, sys
+dst, hooks_dir, backup = sys.argv[1:4]
+HOOKS = [  # (event, matcher or None, script, extra hook fields)
+    ("SessionStart", None, "setup-retro-nudge.py", {}),
+    ("PreToolUse", "Bash", "block-push-to-default-branch.py", {"timeout": 10, "onFailure": "block"}),
+]
+settings = json.load(open(dst)) if os.path.exists(dst) else {}
+orig = json.dumps(settings, sort_keys=True)
+for event, matcher, script, extra in HOOKS:
+    cmd = 'python3 "%s"' % os.path.join(hooks_dir, script)
+    groups = settings.setdefault("hooks", {}).setdefault(event, [])
+    found = False
+    for g in groups:
+        for h in g.get("hooks", []):
+            if script in h.get("command", ""):
+                h["command"] = cmd; h.update(extra); found = True
+    if not found:
+        g = {"hooks": [dict({"type": "command", "command": cmd}, **extra)]}
+        if matcher: g = dict({"matcher": matcher}, **g)
+        groups.append(g)
+if json.dumps(settings, sort_keys=True) == orig: print("  ok      portable hooks")
+else:
+    if os.path.exists(dst):
+        os.makedirs(backup, exist_ok=True)
+        if not os.path.exists(os.path.join(backup, "settings.json")): shutil.copy(dst, os.path.join(backup, "settings.json"))
+    json.dump(settings, open(dst, "w"), indent=2); open(dst, "a").write("\n")
+    print("  updated portable hooks in settings.json (%s)" % ", ".join(h[2] for h in HOOKS))
+PY
 echo "Done. Restart Claude Code to pick up changes."

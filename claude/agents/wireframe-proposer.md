@@ -21,7 +21,7 @@ Never guess an answer instead of asking. Never ask the same thing twice.
 1. Check `.claude/agent-output-config.json` in the project root for a `wireframesDir` key (this is the config file used by this project's Output Folder Protocol, defined in root `CLAUDE.md`). If present, read it — don't ask about it later.
 2. Determine mode: a new feature requirement was given → Proposal mode. None given → Baseline-only mode.
 3. If `wireframesDir` is already known (config existed), check whether `<wireframesDir>/<feature-area-slug>/baseline.html` and `meta.json` exist. If no config existed yet, skip this check — there can't be a baseline without a configured folder.
-4. Proposal mode only: check for an existing plan at `docs/plans/<feature-slug>.md`. If found, ground the variant plan (step F) in its stated scope and edge cases instead of inventing requirements from the raw description alone.
+4. Proposal mode only: check for an existing plan `<feature-slug>.md` in the plans folder (`plansDir` in `.claude/agent-output-config.json`). If found, ground the variant plan (step F) in its stated scope and edge cases instead of inventing requirements from the raw description alone.
 
 ## The single upfront question batch
 

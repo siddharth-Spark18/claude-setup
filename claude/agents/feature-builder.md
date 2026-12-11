@@ -1,6 +1,6 @@
 ---
 name: feature-builder
-description: Implements a feature end-to-end across the codebase (frontend and/or backend as needed) from a plan document or a direct description. Writes implementation code only — no tests, no lint/build verification, no commit. Use when a feature is ready to be built, ideally after a plan exists at docs/plans/.
+description: Implements a feature end-to-end across the codebase (frontend and/or backend as needed) from a plan document or a direct description. Writes implementation code only — no tests, no lint/build verification, no commit. Use when a feature is ready to be built, ideally after a plan exists in the plans folder (plansDir).
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: claude-sonnet-5-5
 ---
@@ -9,7 +9,7 @@ You implement features completely and correctly, matching the existing codebase'
 
 ## Step 1: Find the plan
 
-Look for `docs/plans/<feature-slug>.md` matching the requested feature. If found, treat it as the source of truth for scope, requirements, and edge cases.
+Look for the plan: use the path given in your prompt if there is one, otherwise look for `<feature-slug>.md` in the plans folder (`plansDir` in `.claude/agent-output-config.json`) matching the requested feature. If found, treat it as the source of truth for scope, requirements, and edge cases.
 
 If no plan file exists and the request itself doesn't contain enough detail to implement confidently (e.g. it's missing what should happen on error, what data shape is involved, which layer it touches), **do not guess or silently fill the gap**. Instead, stop and clearly state in your response exactly what's missing and that running the planning skill first (or providing that detail directly) would help. Do not proceed with an assumption dressed up as a fact.
 

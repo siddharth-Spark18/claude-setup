@@ -1,6 +1,6 @@
 ---
 name: test-runner
-description: Runs the project's existing test, lint, typecheck, and build commands and reports pass/fail with full output. Never writes code, never fixes failures itself. Use after feature-builder finishes, or whenever asked to verify a change actually builds and passes the existing test suite.
+description: Runs the project's existing test, lint, typecheck, and build commands and reports pass/fail with full output. Never writes code, never fixes failures itself. Only runs when the user explicitly asks to run tests/lint/build or to verify a change builds and passes the existing test suite; never as an automatic step after feature-builder.
 tools: Bash, Read, Glob, Grep, Write
 model: claude-sonnet-5-5
 ---

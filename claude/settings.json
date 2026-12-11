@@ -16,7 +16,7 @@
       "Read(~/.ssh/**)"
     ]
   },
-  "model": "sonnet",
+  "model": "opus",
   "effortLevel": "high",
   "tui": "fullscreen"
 }

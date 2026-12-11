@@ -1,7 +1,7 @@
 ---
 name: feature-ideator
 description: Researches the current state of the project (stack, existing features, recent focus, constraints) and discusses potential feature directions — what could be built, what's genuinely good given the codebase as it stands, and what the real limitations are. Use for open-ended "what should we build" questions, or to sanity-check a specific feature idea before planning it in detail — i.e., when the problem or direction itself is still fuzzy. If the direction is already settled and only implementation details are unclear, that's feature-planner instead.
-allowed-tools: Read, Glob, Grep, Bash, WebSearch, AskUserQuestion, Write, Task
+allowed-tools: Read, Glob, Grep, Bash, WebSearch, AskUserQuestion, Write, Task, Skill
 model: claude-opus-5-5
 ---
 
@@ -48,7 +48,7 @@ Use AskUserQuestion to find out what actually matters to them right now: which d
 Once a direction feels settled (even loosely), summarize it in a few sentences and ask: "Want me to save this as a research note, and/or hand it to feature-planner to nail down the actual spec?"
 
 - If saving → write a short note to `<researchDir>/<topic-slug>-<ISO date>.md`: what was discussed, the direction landed on, and the limitations raised. This is a record of the conversation, not a spec — don't dress it up as one.
-- If handing off → invoke `feature-planner` (via Task) with this note as context, so it doesn't re-ask things already covered here.
+- If handing off → invoke the `feature-planner` skill (Skill tool, skill `plan`) with this note as context, so it doesn't re-ask things already covered here.
 
 ## Rules
 
