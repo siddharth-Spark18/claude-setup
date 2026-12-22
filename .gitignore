@@ -1,3 +1,4 @@
 .DS_Store
 *.pre-install
 *.bak*
+claude/hooks/__pycache__/

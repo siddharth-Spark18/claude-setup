@@ -12,13 +12,20 @@ No project data, transcripts, memory or credentials live here.
 | `claude/skills/<name>/` | My own skills (not Claude-managed `skills/synced`) | symlink per skill |
 | `claude/evals/` | Eval cases used by `/agent-retro` | symlink |
 | `claude/notes/` | Design drafts | symlink |
-| `claude/hooks/` | Portable hook scripts: the setup-retro nudge (SessionStart) and the push-to-main guard (PreToolUse on Bash) | run in place from the repo; `install.sh` adds or refreshes their entries in `settings.json` |
+| `claude/rules/` | Always-on security rules (`security-core.md`) and path-scoped `stack-*.md` rules (app-security kit) | symlink |
+| `claude/hooks/` | Portable hook scripts: the setup-retro nudge (SessionStart), the push-to-main guard (PreToolUse on Bash), and the app-security kit: stack detector (SessionStart, SubagentStart), push gate (PreToolUse on Bash), verdict recorder (SubagentStop) plus their shared parser, library, sensitive-path lists | run in place from the repo; `install.sh` adds or refreshes their entries in `settings.json` |
 | `claude/state/` | `/setup-retro` state: last run, pattern-count history, decision ledger (committed) | read/written in place via the skill symlink |
 | `claude/CLAUDE.md` | Global orchestration guide | copied |
 | `claude/settings.json` | Portable keys only: `permissions`, `model`, `effortLevel`, `tui` | merged |
 
 **Local-only on each machine (never committed):** `hooks` (except the portable hooks in `claude/hooks/`, which `install.sh` adds idempotently; `sync.sh` still strips hooks from the repo copy) and any other `settings.json` keys, and the
 `## AgentWatch Correlation` section of `CLAUDE.md`. Both are preserved across installs and stripped by `sync.sh`.
+
+## App-security kit
+
+Rules in `claude/rules/`, the `appsec-core` and `security-requirements` skills, the `security-reviewer` subagent and the appsec hooks make security a default step. On a `git push` Claude makes, `appsec_push_gate.py` never blocks: if the range has unreviewed security-sensitive files, the push goes ahead and Claude asks you in chat whether to run `security-reviewer` (it runs only on yes). The push guard separately blocks pushes to default branches and every form of force push. Pushes you run in your own terminal are never gated. Edit `claude/hooks/appsec-*.txt` to tune what counts as sensitive or which repos are skipped.
+
+Runtime state is local-only in `~/.claude/appsec/` (`markers.json`, `pending.json`, `gate-log.jsonl`); it is never committed. Hooks run in place from this working tree with `onFailure: block`, so merge the branch before running `./install.sh` and don't switch branches while they are installed. To disable the kit, remove the appsec hook entries from `~/.claude/settings.json` and the `~/.claude/rules` symlink first.
 
 ## New machine
 

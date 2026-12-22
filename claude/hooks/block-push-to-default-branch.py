@@ -8,10 +8,26 @@ What counts as a push to a protected branch:
                           while the checked-out branch is protected
   - git push --all / --mirror (they update every branch)
   - deleting one:         git push origin :main / --delete main
+  - any force push, on any branch: -f, --force, --force-with-lease[=...], --force-if-includes,
+    a short-flag cluster containing f (e.g. -uf), or a refspec starting with + (git push origin +feat)
 """
-import json, os, re, shlex, subprocess, sys
+import json, os, subprocess, sys
 
 PROTECTED = {"main", "master"}
+FORCE = "force push"
+FORCE_LONG = ("--force", "--force-with-lease", "--force-if-includes")
+
+
+def is_force_flag(a):
+    if a.startswith("--"):
+        return a.split("=", 1)[0] in FORCE_LONG
+    if a.startswith("-") and len(a) > 1:
+        for ch in a[1:]:
+            if ch == "f":
+                return True
+            if ch == "o":  # -o takes a value: the rest of the cluster is that value
+                return False
+    return False
 
 
 def git(args, cwd):
@@ -46,6 +62,8 @@ def check_push(args, cwd):
         if skip_next:
             skip_next = False
             continue
+        if is_force_flag(a):
+            return FORCE
         if a in ("--all", "--mirror", "--branches"):
             return f"`git push {a}` updates every branch, including {sorted(protected)}"
         if a in ("-d", "--delete"):
@@ -57,6 +75,9 @@ def check_push(args, cwd):
         if a.startswith("-"):
             continue
         positional.append(a)
+
+    if any(s.startswith("+") for s in positional[1:]):
+        return FORCE
 
     refspecs = positional[1:]  # positional[0] is the remote
     if not refspecs:
@@ -76,11 +97,6 @@ def check_push(args, cwd):
     return None
 
 
-def segments(command):
-    """Split on shell control operators; good enough for commands Claude writes."""
-    return [s for s in re.split(r"&&|\|\||;|\||\n", command) if s.strip()]
-
-
 def main():
     try:
         data = json.load(sys.stdin)
@@ -91,41 +107,34 @@ def main():
         return 0
     cwd = data.get("cwd") or os.getcwd()
 
-    for seg in segments(command):
-        try:
-            toks = shlex.split(seg)
-        except ValueError:
-            toks = seg.split()
-        # strip leading env assignments
-        while toks and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", toks[0]):
-            toks = toks[1:]
-        if not toks:
+    # Lazy import: a bug in gitcmd.py can then only affect commands that mention `push`.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import gitcmd
+        cmds, _ambiguous = gitcmd.parse(command, cwd)  # ambiguity is blocked by appsec_push_gate.py
+    except Exception as e:
+        print(f"BLOCKED by block-push-to-default-branch.py (claude-setup hook): could not parse the "
+              f"command ({type(e).__name__}: {e}). Ask the user to run the push from their own terminal.",
+              file=sys.stderr)
+        return 2
+
+    for sub, args, seg_cwd in cmds:
+        if sub != "push":
             continue
-        if toks[0] == "cd" and len(toks) > 1:
-            cwd = os.path.abspath(os.path.join(cwd, os.path.expanduser(toks[1])))
-            continue
-        if toks[0] != "git":
-            continue
-        i, seg_cwd = 1, cwd
-        while i < len(toks) and toks[i].startswith("-"):
-            if toks[i] == "-C" and i + 1 < len(toks):
-                seg_cwd = os.path.abspath(os.path.join(seg_cwd, os.path.expanduser(toks[i + 1])))
-                i += 2
-            elif toks[i] in ("-c", "--git-dir", "--work-tree") and i + 1 < len(toks):
-                i += 2
-            else:
-                i += 1
-        if i < len(toks) and toks[i] == "push":
-            reason = check_push(toks[i + 1:], seg_cwd)
-            if reason:
-                print(
-                    f"BLOCKED by block-push-to-default-branch.py (claude-setup hook): {reason}. "
-                    "Direct pushes to main/master/the default branch are not allowed. "
-                    "Push a feature branch and open a PR instead. If the user really wants this, "
-                    "they must run it themselves.",
-                    file=sys.stderr,
-                )
-                return 2
+        reason = check_push(args, seg_cwd)
+        if reason == FORCE:
+            print("BLOCKED by block-push-to-default-branch.py (claude-setup hook): Force pushes are not "
+                  "allowed. If the user really wants this, they must run it themselves.", file=sys.stderr)
+            return 2
+        if reason:
+            print(
+                f"BLOCKED by block-push-to-default-branch.py (claude-setup hook): {reason}. "
+                "Direct pushes to main/master/the default branch are not allowed. "
+                "Push a feature branch and open a PR instead. If the user really wants this, "
+                "they must run it themselves.",
+                file=sys.stderr,
+            )
+            return 2
     return 0
 
 

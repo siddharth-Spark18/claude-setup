@@ -1,0 +1,53 @@
+# One regex per line, matched with re.search against the repo-relative path of each changed file.
+# Case-insensitive via (?i). Tune from ~/.claude/appsec/gate-log.jsonl during normal use.
+
+# Auth and access
+(?i)auth(?!or)
+(?i)login
+(?i)permission
+(?i)authz
+(?i)polic(y|ies)
+(?i)guard
+(?i)(^|/)acl
+(?i)rbac
+(?i)access
+(?i)api-helpers
+(?i)middleware
+(?i)(^|/)proxy\.(ts|js)$
+# session only under server-side paths, so UI files like session-form.tsx do not match
+(?i)(^|/)(lib|server|api|auth)/.*session
+
+# Routes
+(?i)(^|/)route\.(ts|js)$
+(?i)(^|/)actions?(\.(ts|js))?(/|$)
+(?i)\.action\.(ts|js)$
+(?i)(^|/)api/
+(?i)(^|/)routers?/
+(?i)(^|/)routes?/
+
+# Data
+(?i)(^|/)models?/
+(?i)schema
+(?i)migrations?
+(?i)prisma/schema\.prisma$
+(?i)(^|/)supabase/
+(?i)\.rules$
+(?i)(^|/)firebase\.json$
+
+# Config and dependencies
+(?i)(^|/)\.env\.example$
+(?i)(^|/)Dockerfile
+(?i)next\.config
+(?i)(^|/)\.github/workflows/
+(?i)(^|/)package\.json$
+(?i)(^|/)requirements[^/]*\.txt$
+(?i)(^|/)pyproject\.toml$
+
+# Risky features
+(?i)webhook
+(?i)payment
+(?i)upload
+(?i)admin
+(?i)(^|/)prompts?(/|[-_.])
+(?i)(^|/)agents?(/|[-_.])
+(?i)llm

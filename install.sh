@@ -10,6 +10,7 @@ echo "Symlinked (edits in ~/.claude land in this repo):"
 link "$SRC/agents" "$CLAUDE_HOME/agents"
 link "$SRC/evals"  "$CLAUDE_HOME/evals"
 link "$SRC/notes"  "$CLAUDE_HOME/notes"
+link "$SRC/rules"  "$CLAUDE_HOME/rules"
 mkdir -p "$CLAUDE_HOME/skills"   # skills/ also holds Claude-managed dirs, so link per skill
 for d in "$SRC"/skills/*/; do link "${d%/}" "$CLAUDE_HOME/skills/$(basename "$d")"; done
 
@@ -45,6 +46,11 @@ dst, hooks_dir, backup = sys.argv[1:4]
 HOOKS = [  # (event, matcher or None, script, extra hook fields)
     ("SessionStart", None, "setup-retro-nudge.py", {}),
     ("PreToolUse", "Bash", "block-push-to-default-branch.py", {"timeout": 10, "onFailure": "block"}),
+    # appsec kit: stack line at session/subagent start, security gate on push, verdict recorder
+    ("SessionStart", None, "appsec_detect_stack.py", {}),
+    ("SubagentStart", "feature-builder|security-reviewer|code-reviewer", "appsec_detect_stack.py", {}),
+    ("PreToolUse", "Bash", "appsec_push_gate.py", {"timeout": 15}),
+    ("SubagentStop", "security-reviewer", "appsec_record_verdict.py", {}),
 ]
 settings = json.load(open(dst)) if os.path.exists(dst) else {}
 orig = json.dumps(settings, sort_keys=True)

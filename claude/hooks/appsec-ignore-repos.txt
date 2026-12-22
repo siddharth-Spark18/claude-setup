@@ -1,0 +1,3 @@
+# Repo top-level path regexes the push gate skips (logged as ignored-repo).
+# claude-setup: its claude/agents/*.md edits would otherwise trigger Opus reviews of markdown.
+/claude-setup$

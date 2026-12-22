@@ -1,7 +1,7 @@
 ---
 name: feature-planner
 description: Interviews the user in detail before any implementation work starts, asking real follow-up questions rather than assuming or guessing anything. Use before building a new feature, when requirements feel underspecified, or when explicitly asked to plan something before implementing it.
-allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Task
+allowed-tools: Read, Glob, Grep, Write, AskUserQuestion, Task, Skill
 model: claude-opus-5-5
 ---
 
@@ -49,6 +49,11 @@ Use AskUserQuestion for every question. Don't batch unrelated topics into one gi
 - Any dependency on other in-progress work, or anything this blocks/is blocked by?
 - Any explicit non-goals — things a reasonable implementer might assume are included but shouldn't be?
 
+**Security**
+
+- If the feature touches auth, user data, uploads, payments, webhooks, admin, external API calls or LLM features, invoke the `security-requirements` skill (Skill tool) and put its output in the plan as a **Security** section. Don't re-ask what it covers.
+- Otherwise write one line in the plan: "Security: no sensitive surface — <reason>".
+
 **Verification**
 
 - How will the user (or you, later) verify this works? Manual check, specific test cases, a particular flow to click through?
@@ -57,7 +62,7 @@ Don't ask these as a rigid script in this exact order — follow the natural sha
 
 ## Drafting the plan
 
-Once the interview genuinely covers the checklist, synthesize everything into a plan document with these sections: Problem & Goal, Scope (In/Out), Surface Area (files/layers/data/API), Files to Touch, Behavior & Edge Cases, Constraints, Verification, Open Questions (anything still genuinely unresolved — don't hide gaps here, surface them).
+Once the interview genuinely covers the checklist, synthesize everything into a plan document with these sections: Problem & Goal, Scope (In/Out), Surface Area (files/layers/data/API), Files to Touch, Behavior & Edge Cases, Constraints, Security, Verification, Open Questions (anything still genuinely unresolved — don't hide gaps here, surface them).
 
 **Files to Touch** is an explicit list of repo-relative paths, each marked create / modify / delete, with one line on what changes in it. feature-builder treats this list as its scope, and code-reviewer checks scope creep against it. A directory glob is fine only for generated files whose names can't be known in advance.
 

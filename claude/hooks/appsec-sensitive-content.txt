@@ -1,0 +1,14 @@
+# One regex per line, matched with re.search against each ADDED line of the review-range diff.
+# A match makes the file sensitive even when its name is neutral (e.g. a Next.js page.tsx).
+# Narrow on purpose: no bare text(, currentUser or process.env. Tune from the gate log.
+\bauth\(
+getServerSession
+requireUser|requireAuth|getCurrentUser\(
+prisma\.[a-z]+\.(find|update|delete|create|upsert)
+\$queryRaw|\$executeRaw|\$queryRawUnsafe|sql`|sqlalchemy\.text\(|\bsa\.text\(|execute\(f["']
+supabase\.from\(|\.rpc\(
+dangerouslySetInnerHTML|innerHTML|v-html
+(NEXT_PUBLIC|VITE)_[A-Z_]*(SECRET|KEY|TOKEN|PASSWORD)
+import\.meta\.env\.[A-Z_]*(SECRET|TOKEN|PASSWORD)
+jwt\.(sign|verify)|jsonwebtoken
+Depends\(

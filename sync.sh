@@ -11,7 +11,7 @@ for d in "$CLAUDE_HOME"/skills/*/; do
   [ -e "$SRC/skills/$name" ] && { echo "skip $name: already in repo, resolve by hand"; continue; }
   mv "$d" "$SRC/skills/$name"; ln -s "$SRC/skills/$name" "$d"; echo "adopted skill: $name"
 done
-for dir in agents evals notes; do   # these are whole-dir symlinks; warn if one got replaced by a real dir
+for dir in agents evals notes rules; do   # these are whole-dir symlinks; warn if one got replaced by a real dir
   [ -L "$CLAUDE_HOME/$dir" ] || echo "WARNING: $CLAUDE_HOME/$dir is not a symlink; run ./install.sh"
 done
 
