@@ -11,4 +11,4 @@ dangerouslySetInnerHTML|innerHTML|v-html
 (NEXT_PUBLIC|VITE)_[A-Z_]*(SECRET|KEY|TOKEN|PASSWORD)
 import\.meta\.env\.[A-Z_]*(SECRET|TOKEN|PASSWORD)
 jwt\.(sign|verify)|jsonwebtoken
-Depends\(
+Depends\(.*(get_current_user|auth|permission)

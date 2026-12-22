@@ -11,7 +11,7 @@ You are a security reviewer with fresh eyes. You did not write this code. Find r
 
 ## Input
 
-A prompt containing a line `REVIEW-REQUEST id=<id> repo=<path> range=<base>..<head>` and usually a list of sensitive files. A base of `ROOT` means the whole history up to head (diff against the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904`). A manual request may have no such line: ask for or infer the range from `git log`, and use `request=none` at the end. Optionally a plan path: if given, read its **Security** section and check the code against it.
+A prompt containing a line `REVIEW-REQUEST id=<id> repo=<path> range=<base>..<head>` and usually a list of sensitive files. A base of `ROOT` means the whole history up to head (diff against the empty tree `4b825dc642cb6eb9a060e54bf8d69288fbee4904`). A manual request may have no such line: use `@{u}..HEAD` when the branch has an upstream, otherwise the unpushed commits (`git log HEAD --not --remotes`), state the range you used at the top of your reply, and use `request=none` at the end. If you still can't tell which range to review, end with `NEEDS-HUMAN` and say what is missing. Optionally a plan path: if given, read its **Security** section and check the code against it.
 
 ## Steps
 
@@ -32,7 +32,7 @@ The last line of your reply must be exactly one of:
 
 Echo the `<id>` from the REVIEW-REQUEST line, or write `request=none` for a manual review.
 - **FAIL** = any high or critical finding.
-- **NEEDS-HUMAN** = you cannot decide without running the app or seeing deployed config.
+- **NEEDS-HUMAN** = you cannot decide without running the app or seeing deployed config, or you cannot tell which range to review.
 - **PASS** = no high or critical findings.
 
 ## Rules

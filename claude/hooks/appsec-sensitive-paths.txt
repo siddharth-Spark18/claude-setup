@@ -7,10 +7,8 @@
 (?i)permission
 (?i)authz
 (?i)polic(y|ies)
-(?i)guard
 (?i)(^|/)acl
 (?i)rbac
-(?i)access
 (?i)api-helpers
 (?i)middleware
 (?i)(^|/)proxy\.(ts|js)$
@@ -27,27 +25,25 @@
 
 # Data
 (?i)(^|/)models?/
-(?i)schema
 (?i)migrations?
 (?i)prisma/schema\.prisma$
+(?i)(^|/)schemas?/.*\.py$
+(?i)\.sql$
 (?i)(^|/)supabase/
 (?i)\.rules$
 (?i)(^|/)firebase\.json$
 
-# Config and dependencies
+# Config. package.json / requirements*.txt / pyproject.toml are handled in appsec_lib.py
+# (sensitive only when an added line looks like a dependency entry).
 (?i)(^|/)\.env\.example$
 (?i)(^|/)Dockerfile
 (?i)next\.config
 (?i)(^|/)\.github/workflows/
-(?i)(^|/)package\.json$
-(?i)(^|/)requirements[^/]*\.txt$
-(?i)(^|/)pyproject\.toml$
 
 # Risky features
 (?i)webhook
+# admin only under server-side paths (or a Python admin module), so UI admin pages do not match
+(?i)(^|/)(api|routes?|routers?|server)/.*admin
+(?i)(^|/)admin[^/]*\.py$
 (?i)payment
 (?i)upload
-(?i)admin
-(?i)(^|/)prompts?(/|[-_.])
-(?i)(^|/)agents?(/|[-_.])
-(?i)llm

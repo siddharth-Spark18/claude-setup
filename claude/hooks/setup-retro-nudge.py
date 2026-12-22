@@ -7,7 +7,12 @@ from datetime import datetime, timezone
 try:
     if json.load(sys.stdin).get("source") != "startup":
         sys.exit(0)
-    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+    # The hook runs from an installed copy (~/.claude/hooks/claude-setup/), so find the repo through
+    # the skill symlink (<repo>/claude/skills/setup-retro); fall back to this file's own location.
+    skill = os.path.realpath(os.path.expanduser("~/.claude/skills/setup-retro"))
+    repo = os.path.dirname(os.path.dirname(os.path.dirname(skill)))
+    if not os.path.isdir(os.path.join(repo, "claude", "state")):
+        repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
     last = None
     try:
         with open(os.path.join(repo, "claude", "state", "setup-retro.json")) as f:

@@ -10,8 +10,10 @@ What counts as a push to a protected branch:
   - deleting one:         git push origin :main / --delete main
   - any force push, on any branch: -f, --force, --force-with-lease[=...], --force-if-includes,
     a short-flag cluster containing f (e.g. -uf), or a refspec starting with + (git push origin +feat)
+  - a push the parser could not follow (e.g. `xargs git push origin main`) whose raw text contains a
+    force flag, a +ref word or a protected branch name; other unparsed pushes are allowed
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 
 PROTECTED = {"main", "master"}
 FORCE = "force push"
@@ -97,6 +99,21 @@ def check_push(args, cwd):
     return None
 
 
+def looks_risky(command, cwd):
+    """Raw-text check for a push gitcmd could not parse. True when some word looks like a force flag,
+    a +ref, or a protected branch (`main`, `refs/heads/main`, `HEAD:main`, `+main`)."""
+    protected = protected_for(cwd)
+    for w in re.split(r"[\s;&|()\"'`]+", command):
+        if not w:
+            continue
+        if is_force_flag(w) or (w.startswith("+") and len(w) > 1):
+            return True
+        dst = w.split(":", 1)[1] if ":" in w else w
+        if branch_name(dst) in protected:
+            return True
+    return False
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -111,12 +128,23 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     try:
         import gitcmd
-        cmds, _ambiguous = gitcmd.parse(command, cwd)  # ambiguity is blocked by appsec_push_gate.py
+        cmds, ambiguous = gitcmd.parse(command, cwd)
     except Exception as e:
         print(f"BLOCKED by block-push-to-default-branch.py (claude-setup hook): could not parse the "
               f"command ({type(e).__name__}: {e}). Ask the user to run the push from their own terminal.",
               file=sys.stderr)
         return 2
+
+    if ambiguous:
+        try:
+            risky = looks_risky(command, cwd)
+        except Exception:
+            risky = True
+        if risky:
+            print("BLOCKED by block-push-to-default-branch.py (claude-setup hook): Couldn't fully parse "
+                  "this push, and it looks like a force or default-branch push. If the user really "
+                  "wants it, they must run it themselves.", file=sys.stderr)
+            return 2
 
     for sub, args, seg_cwd in cmds:
         if sub != "push":

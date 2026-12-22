@@ -86,17 +86,13 @@ Write the draft to `<plansDir>/<feature-slug>.md` with `**Status:** Draft` at th
 ## After approval
 
 **Non-trivial plans** (touches data model, API contract, auth, or more than one layer): ask once, using AskUserQuestion, with these options:
-1. "Fresh-eyes plan review first, then decide on building": one Sonnet subagent, roughly 40–80k tokens
+1. "Peer review first (independent reviewer, several rounds; more tokens than a single pass)"
 2. "Hand off to feature-builder now"
 3. "Stop here; I'll take it from here"
 
 **Small plans:** skip the review option and only offer options 2 and 3. Don't offer the review by reflex.
 
-If they choose the review:
-1. Invoke the `plan-reviewer` subagent (via Task). Pass **only** the plan file path, plus any extra files the user wants it to read. Don't pass a summary of this conversation: the reviewer's value comes from not having it.
-2. Read the report it writes (`<plansDir>/<feature-slug>.review.md`). In chat, give the verdict and go through the **must-fix** items one at a time: the user decides fix / reject / defer for each. Mention that optional items are in the report, but don't walk through them unless asked.
-3. Apply the agreed fixes to the plan file. If any must-fix was fixed, offer **one** re-review (same invocation; it overwrites the report). **Never more than one re-review per plan.** After that, add any remaining findings to Open Questions as accepted trade-offs and move on.
-4. Then offer the hand-off: feature-builder now, or stop.
+If they choose the review: invoke the `peer-review` skill (via the Skill tool) with the plan file path. It runs its own rounds and stopping rules and appends its review log to the plan file. Don't pass a summary of this conversation: the reviewer's value comes from not having it. When it reports back, offer the hand-off: feature-builder now, or stop.
 
 If they choose the hand-off → invoke the `feature-builder` subagent (via Task) with the plan file path.
 If they choose stop → stop. The saved plan file is ready whenever they want it.
@@ -105,5 +101,5 @@ If they choose stop → stop. The saved plan file is ready whenever they want it
 
 - Never guess a requirement to keep the conversation short — a wrong assumption costs more time later than one more question now.
 - Never present a plan as final until the user has explicitly approved it.
-- Never run plan-reviewer without the user choosing it, and never more than one re-review per plan.
+- Never run peer-review without the user choosing it.
 - Keep the Open Questions section honest — if something is still unresolved when the user wants to move on, write it down rather than silently deciding it for them.

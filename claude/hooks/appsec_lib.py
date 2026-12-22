@@ -218,15 +218,48 @@ def ignored_repo(repo):
     return any(p.search(repo) for p in load_patterns("appsec-ignore-repos.txt"))
 
 
+MANIFEST = re.compile(r"(^|/)(package\.json|requirements[^/]*\.txt|pyproject\.toml)$", re.I)
+# package.json dependency entry: a `"name": "value"` line whose value looks like a version spec, tag, URL
+# or workspace/file/npm reference. Script commands ("build": "next build") do not match. Keys that are
+# package metadata, not dependencies, are skipped.
+_PKG_ENTRY = re.compile(r'^\s*"([^"]+)"\s*:\s*"([^"]*)"\s*,?\s*$')
+_PKG_VALUE = re.compile(r"^(\s*[\^~<>=v]*\s*\d|\*$|latest$|next$|workspace:|npm:|file:|link:|git\+|git:|github:|https?:)")
+_PKG_SKIP_KEYS = {"version", "name", "description", "scripts", "node", "npm", "pnpm", "yarn"}
+_TOML_SKIP = re.compile(r"^\s*(version|name|description)\s*=", re.I)
+
+
+def manifest_changed(path, lines):
+    """True when the added lines of a dependency manifest look like a dependency was added or changed."""
+    base = os.path.basename(path).lower()
+    for line in lines:
+        if not line.strip():
+            continue
+        if base == "package.json":
+            m = _PKG_ENTRY.match(line)
+            if m and m.group(1) not in _PKG_SKIP_KEYS and _PKG_VALUE.match(m.group(2)):
+                return True
+        elif not line.lstrip().startswith("#") and not (base == "pyproject.toml" and _TOML_SKIP.match(line)):
+            return True
+    return False
+
+
 def sensitive_files(repo, base, head):
-    """Files in base..head matching a sensitive path, or whose added lines match a sensitive content regex."""
+    """Files in base..head matching a sensitive path, or whose added lines match a sensitive content regex.
+    Dependency manifests count only when an added line looks like a dependency entry."""
     files = changed_files(repo, base, head)
     paths = load_patterns("appsec-sensitive-paths.txt")
-    hits = [f for f in files if any(p.search(f) for p in paths)]
-    rest = [f for f in files if f not in set(hits)]
+    manifests = [f for f in files if MANIFEST.search(f)]
+    others = [f for f in files if f not in set(manifests)]
+    hits = [f for f in others if any(p.search(f) for p in paths)]
+    rest = [f for f in others if f not in set(hits)]
+    added = None
+    if manifests or rest:
+        added = added_lines_by_file(repo, base, head)
+    for f in manifests:
+        if manifest_changed(f, added.get(f, [])):
+            hits.append(f)
     if rest:
         content = load_patterns("appsec-sensitive-content.txt")
-        added = added_lines_by_file(repo, base, head)
         for f in rest:
             if any(p.search(line) for line in added.get(f, []) for p in content):
                 hits.append(f)
