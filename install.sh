@@ -59,13 +59,14 @@ python3 - "$CLAUDE_HOME/settings.json" "$HOOKS_DEST" "$BACKUP" <<'PY'
 import json, os, shutil, sys
 dst, hooks_dir, backup = sys.argv[1:4]
 HOOKS = [  # (event, matcher or None, script, extra hook fields)
-    ("SessionStart", None, "setup-retro-nudge.py", {}),
+    ("SessionStart", None, "setup-retro-nudge.py", {"timeout": 5}),
+    ("SessionStart", None, "hooks-drift-check.py", {"timeout": 5}),
     ("PreToolUse", "Bash", "block-push-to-default-branch.py", {"timeout": 10, "onFailure": "block"}),
     # appsec kit: stack line at session/subagent start, security gate on push, verdict recorder
-    ("SessionStart", None, "appsec_detect_stack.py", {}),
-    ("SubagentStart", "feature-builder|security-reviewer|code-reviewer", "appsec_detect_stack.py", {}),
+    ("SessionStart", None, "appsec_detect_stack.py", {"timeout": 5}),
+    ("SubagentStart", "feature-builder|security-reviewer|code-reviewer", "appsec_detect_stack.py", {"timeout": 5}),
     ("PreToolUse", "Bash", "appsec_push_gate.py", {"timeout": 15}),
-    ("SubagentStop", "security-reviewer", "appsec_record_verdict.py", {}),
+    ("SubagentStop", "security-reviewer", "appsec_record_verdict.py", {"timeout": 5}),
 ]
 settings = json.load(open(dst)) if os.path.exists(dst) else {}
 orig = json.dumps(settings, sort_keys=True)
