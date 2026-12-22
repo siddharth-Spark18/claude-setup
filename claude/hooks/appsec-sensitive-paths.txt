@@ -1,0 +1,49 @@
+# One regex per line, matched with re.search against the repo-relative path of each changed file.
+# Case-insensitive via (?i). Tune from ~/.claude/appsec/gate-log.jsonl during normal use.
+
+# Auth and access
+(?i)auth(?!or)
+(?i)login
+(?i)permission
+(?i)authz
+(?i)polic(y|ies)
+(?i)(^|/)acl
+(?i)rbac
+(?i)api-helpers
+(?i)middleware
+(?i)(^|/)proxy\.(ts|js)$
+# session only under server-side paths, so UI files like session-form.tsx do not match
+(?i)(^|/)(lib|server|api|auth)/.*session
+
+# Routes
+(?i)(^|/)route\.(ts|js)$
+(?i)(^|/)actions?(\.(ts|js))?(/|$)
+(?i)\.action\.(ts|js)$
+(?i)(^|/)api/
+(?i)(^|/)routers?/
+(?i)(^|/)routes?/
+
+# Data
+(?i)(^|/)models?/
+(?i)migrations?
+(?i)prisma/schema\.prisma$
+(?i)(^|/)schemas?/.*\.py$
+(?i)\.sql$
+(?i)(^|/)supabase/
+(?i)\.rules$
+(?i)(^|/)firebase\.json$
+
+# Config. package.json / requirements*.txt / pyproject.toml are handled in appsec_lib.py
+# (sensitive only when an added line looks like a dependency entry).
+(?i)(^|/)\.env\.example$
+(?i)(^|/)Dockerfile
+(?i)next\.config
+(?i)(^|/)\.github/workflows/
+
+# Risky features
+(?i)webhook
+# admin only under server-side paths (or a Python admin module), so UI admin pages do not match
+(?i)(^|/)(api|routes?|routers?|server)/.*admin
+(?i)(^|/)admin[^/]*\.py$
+(?i)payment
+(?i)upload

@@ -43,3 +43,5 @@ Feedback applied: <memory name(s)>
 ```
 
 Cases start empty for every specialist — `/agent-retro` drafts the first 1-2 cases itself, from real accumulated feedback, the first time it runs against a specialist that doesn't have any yet. Don't hand-write speculative cases with no feedback behind them; that defeats the point of measuring against a real observed failure.
+
+Exception for new specialists: a brand-new specialist may start with hand-written **acceptance** cases, marked `source: acceptance` in the front matter, because there is no feedback to draw from yet. The no-speculative-cases rule above applies to retro edits of existing specialists.

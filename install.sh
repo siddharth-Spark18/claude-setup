@@ -10,6 +10,7 @@ echo "Symlinked (edits in ~/.claude land in this repo):"
 link "$SRC/agents" "$CLAUDE_HOME/agents"
 link "$SRC/evals"  "$CLAUDE_HOME/evals"
 link "$SRC/notes"  "$CLAUDE_HOME/notes"
+link "$SRC/rules"  "$CLAUDE_HOME/rules"
 mkdir -p "$CLAUDE_HOME/skills"   # skills/ also holds Claude-managed dirs, so link per skill
 for d in "$SRC"/skills/*/; do link "${d%/}" "$CLAUDE_HOME/skills/$(basename "$d")"; done
 
@@ -23,6 +24,21 @@ if [ -f "$CLAUDE_HOME/CLAUDE.md" ] && cmp -s "$new" "$CLAUDE_HOME/CLAUDE.md"; th
 else [ -f "$CLAUDE_HOME/CLAUDE.md" ] && cp "$CLAUDE_HOME/CLAUDE.md" "$CLAUDE_HOME/CLAUDE.md.pre-install" && echo "  saved   old CLAUDE.md -> CLAUDE.md.pre-install"
      cp "$new" "$CLAUDE_HOME/CLAUDE.md"; echo "  wrote   CLAUDE.md"; fi
 rm -f "$new"
+
+# Hooks: run from a stable copy outside the git working tree, so moving the repo or switching branches
+# can't break them. Overwritten on every run; files no longer in the repo are removed from the copy.
+HOOKS_DEST="$CLAUDE_HOME/hooks/claude-setup"
+mkdir -p "$HOOKS_DEST"
+changed=0
+for f in "$SRC"/hooks/*.py "$SRC"/hooks/*.txt; do
+  [ -f "$f" ] || continue
+  cmp -s "$f" "$HOOKS_DEST/$(basename "$f")" || { cp "$f" "$HOOKS_DEST/"; changed=1; }
+done
+for f in "$HOOKS_DEST"/*; do
+  [ -f "$f" ] || continue   # leaves __pycache__ (created at runtime) alone
+  [ -f "$SRC/hooks/$(basename "$f")" ] || { rm -f "$f"; changed=1; echo "  removed stale hook file $(basename "$f")"; }
+done
+[ "$changed" = 1 ] && echo "  copied  hooks -> $HOOKS_DEST" || echo "  ok      hooks copy"
 
 # settings.json: overwrite only the portable keys; hooks/env/etc. on this machine are untouched.
 python3 - "$SRC/settings.json" "$CLAUDE_HOME/settings.json" "$PORTABLE_SETTINGS_KEYS" "$BACKUP" <<'PY'
@@ -38,13 +54,18 @@ else:
     json.dump(merged, open(dst, "w"), indent=2); open(dst, "a").write("\n")
     print("  merged  settings.json (portable keys: %s; other keys kept)" % ", ".join(keys))
 PY
-# Portable hooks: add/refresh our entries in settings.json, matched by script name, leaving every other hook untouched.
-python3 - "$CLAUDE_HOME/settings.json" "$REPO/claude/hooks" "$BACKUP" <<'PY'
+# Portable hooks: add/refresh our entries in settings.json (pointing at the stable copy), matched by script name, leaving every other hook untouched.
+python3 - "$CLAUDE_HOME/settings.json" "$HOOKS_DEST" "$BACKUP" <<'PY'
 import json, os, shutil, sys
 dst, hooks_dir, backup = sys.argv[1:4]
 HOOKS = [  # (event, matcher or None, script, extra hook fields)
     ("SessionStart", None, "setup-retro-nudge.py", {}),
     ("PreToolUse", "Bash", "block-push-to-default-branch.py", {"timeout": 10, "onFailure": "block"}),
+    # appsec kit: stack line at session/subagent start, security gate on push, verdict recorder
+    ("SessionStart", None, "appsec_detect_stack.py", {}),
+    ("SubagentStart", "feature-builder|security-reviewer|code-reviewer", "appsec_detect_stack.py", {}),
+    ("PreToolUse", "Bash", "appsec_push_gate.py", {"timeout": 15}),
+    ("SubagentStop", "security-reviewer", "appsec_record_verdict.py", {}),
 ]
 settings = json.load(open(dst)) if os.path.exists(dst) else {}
 orig = json.dumps(settings, sort_keys=True)
